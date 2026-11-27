@@ -6,10 +6,9 @@ side — laget for å settes som startside og åpnes tjue ganger om dagen.
 Alt lagres i brukerens egen nettleser. Ingen konto, ingen server, ingen
 sporing, ingen informasjonskapsler.
 
-**Status: etappe 3 av 7 — lenkekatalogen.** Dashbordet er verdt å åpne om
-morgenen, og verdt å sette som startside: klokke, vær, sanntidsavganger,
-timeplan, nedtellinger — og 112 lenker til systemene ved fem læresteder, med
-søk fra hvor som helst.
+**Status: etappe 6 av 7 — verktøykapitlet er ferdig.** 22 widgets, 112 lenker
+til fem læresteder, og 425 tester. Hverdagswidgetene (D1–D6) og de ni siste
+lærestedene gjenstår av etappe 6.
 
 ---
 
@@ -82,7 +81,107 @@ Krav til hver widget:
 | Neste avganger   | Dagen    | Ja   | Entur JourneyPlanner v3            |
 | Timeplan i dag   | Dagen    | Nei  | .ics-fil brukeren legger inn selv  |
 | Nedtellinger     | Dagen    | Nei  | —                                  |
+| Dagens leseplan  | Dagen    | Nei  | Eksamensplanleggeren               |
+| Eksamensplanlegger | Studie | Nei  | —                                  |
+| Lesetimer        | Studie   | Nei  | —                                  |
+| Karaktersnitt    | Studie   | Nei  | —                                  |
+| Lånekassen       | Penger   | Nei  | Satser i `data/money/lanekassen.ts` |
+| Fribeløp         | Penger   | Nei  | Samme satsblokk                    |
+| Strømpris        | Penger   | Ja   | hvakosterstrommen.no               |
+| Spleis           | Penger   | Nei  | —                                  |
 | Lenker           | Verktøy  | Nei  | Lenkekatalogen                     |
+| JSON og CSV      | Verktøy  | Nei  | —                                  |
+| Kontrastsjekker  | Verktøy  | Nei  | Gjenbruker `design/contrast.ts`    |
+| Base64, URL, JWT | Verktøy  | Nei  | —                                  |
+| Regex-tester     | Verktøy  | Nei  | —                                  |
+| Tekstdiff        | Verktøy  | Nei  | —                                  |
+| QR-kode          | Verktøy  | Nei  | —                                  |
+| Passordgenerator | Verktøy  | Nei  | —                                  |
+| Cron-forklarer   | Verktøy  | Nei  | —                                  |
+
+### Verktøykapitlet
+
+Åtte verktøy, alle ren logikk, alle uten avhengigheter. De fire som er verdt å
+lese koden til:
+
+**Reed-Solomon over GF(256)** (`data/tools/galois.ts`) er hjertet i QR-koden.
+Addisjon i legemet er XOR — ikke som en snarvei, men fordi hvert element er et
+polynom over GF(2). Derfor trekker koden aldri fra. Multiplikasjon går gjennom
+logaritmetabeller med 0x11D som reduksjonspolynom.
+
+Verifiseringen er den definerende egenskapen framfor en tabell skrevet av:
+hele kodeordet, lest som et polynom, skal ha generatorens røtter som
+nullpunkter. Testen regner ut det. I tillegg sjekkes legemeaksiomene
+uttømmende — hvert av de 255 elementene som ikke er null har en invers.
+
+**Myers-diff** (`data/tools/diff.ts`) finner den minste endringen ved å gå fram
+i runder etter hvor mange ikke-gratis steg som er brukt. For to tekster som
+ligner er det tallet lite, og derfor er diff av en fil med én endret linje
+øyeblikkelig. Korrekthetstesten er å sette diffen sammen igjen: fjerner man
+innsettingene får man den ene teksten, fjerner man slettingene får man den
+andre.
+
+**CSV-parseren** er en tegn-for-tegn-tilstandsmaskin, ikke en split på komma.
+Det er den eneste måten som holder for siterte felter, doblede anførselstegn og
+linjeskift inne i et felt.
+
+**Cron-forklareren** sier fra om ELLER-fella: er både dag i måneden og ukedag
+begrenset, treffer uttrykket begge deler — ikke bare når de faller sammen.
+`0 0 1 * MON` kjører den første i måneden *og* hver mandag. Det står i
+forklaringen, ikke bare i koden.
+
+### Pengedelen
+
+**Satsene bor i én blokk.** `RATES` i `data/money/lanekassen.ts` har ett objekt
+per studieår, med årstall og kildelenke. Nytt år legges øverst, gamle blir
+stående. En test regner etter at 2026–2027-tallene stemmer med de vedtatte
+økningene: støttesatsene opp 2,1 % og inntektsgrensene opp 4,5 %. Begge
+stemmer på kronen, som er den eneste maskinelle kontrollen som er mulig når
+tallene må skrives av for hånd.
+
+**Én sats er ikke publisert, og det står i grensesnittet.** Lånekassen skriver
+at stipendet «reduseres gradvis» over fribeløpet uten å oppgi prosenten, og
+henviser til sin egen kalkulator. Fem prosent er den etablerte antakelsen, og
+den er merket som anslag der tallet vises — ikke bare i en kommentar.
+Fribeløp-widgeten er derfor sikrere enn stipendberegningen: den bruker bare
+grensa, som er en verifisert sats, og sier det.
+
+**Spleis minimerer overføringer.** Summeringen er triviell; det interessante er
+å gjøre «alle skylder alle» om til færrest mulig betalinger. Fremgangsmåten er
+grådig — match største fordring mot største gjeld — som ikke er garantert
+optimal i alle tilfeller, men er optimal for enhver gruppe der noen kan gjøres
+opp eksakt, og som er forklarbar. Det betyr noe når svaret er «du skylder Kari
+340 kroner» og Kari lurer på hvorfor. Alt regnes i øre; restøre fordeles til de
+første i lista, slik at oppgjøret alltid går opp i null.
+
+### Studiedelen
+
+Tre av modulene her er portert fra `../frontend/src/data/` og bygget videre
+på: fordelingsalgoritmen, den vektede snittberegningen og timeren. Rettelser
+underveis: fanetittelen brukte emoji, formateringen var låst til `nb-NO`, og
+`distribution` hadde et filter som aldri gjorde noe.
+
+**Fordelingen** vekter hvert emne hver enkelt dag etter studiepoeng delt på
+dager igjen til eksamen. Vekten regnes på nytt for hver dag i planen, ikke én
+gang for hele perioden — det er derfor tyngdepunktet flytter seg av seg selv
+når en eksamen nærmer seg. Restene etter avrunding går til dem som tapte mest,
+altså største-rest-metoden, den samme som brukes til å fordele mandater. Den
+er valgt framfor å runde hver andel for seg fordi den garanterer at summen
+blir riktig: runder man hvert emne uavhengig, kan man ende med fem bolker
+fordelt på en dag der det er fire.
+
+**Timeren** teller ikke ned. Den lagrer tidspunktet fasen er ferdig og regner
+ut gjenstående tid fra klokka ved hver tegning. Det løser to ting samtidig: en
+`setInterval` som trekker fra ett sekund drifter over en tre kvarters økt, og
+nettlesere struper tidtakere i bakgrunnsfaner — som er nøyaktig der en
+lesetimer befinner seg mens noen leser. Samme prinsipp gjør at økta overlever
+at siden lastes på nytt, siden det som lagres er et tidspunkt og ikke en
+nedtelling.
+
+**Snittet** vektes etter studiepoeng. Et rent gjennomsnitt av bokstavene er
+den vanligste feilen, og den slår ut i din disfavør så snart de tunge emnene
+gikk bra. Bestått/ikke bestått holdes utenfor snittet, men studiepoengene
+teller — slik lærestedene selv regner.
 
 ### Lenkekatalogen
 
@@ -277,6 +376,76 @@ stedet, framfor å gjette på en teknisk årsak. Alternativet — en server som
 henter lenken på vegne av nettleseren — ville løst problemet og gjort
 personvernløftet lengre og mindre sant.
 
+**QR-koden er alltid svart på hvitt.** Den følger ikke fargemodusen. En kode i
+Skog-modusens grønntoner kan ha for lav kontrast til å leses av et kamera, og
+en kode som ikke kan leses er ingen kode. Den lyse sonen på fire moduler rundt
+er heller ikke pynt — den er en del av spesifikasjonen.
+
+**QR-generatoren dekker byte-modus, nivå M, versjon 1 til 10.** Det er opptil
+213 byte, som holder til enhver nettadresse. Numerisk og alfanumerisk modus
+ville pakket rene tall og store bokstaver tettere, men koster tre tabeller til
+for en gevinst ingen merker. Begrensningen står i widgeten framfor å gi en
+uforklarlig feil.
+
+**Regex-testeren begrenser hvor mye tekst som prøves.** Katastrofal
+tilbakesporing er ekte — `(a+)+b` mot tjue a-er tar lengre tid enn universets
+alder — og JavaScript kan ikke avbryte en regex som kjører. Grensen er det
+eneste forsvaret, og widgeten sier fra når den treffes.
+
+**JWT-verktøyet dekoder, det verifiserer ikke.** Å sjekke signaturen krever
+nøkkelen, og en nøkkel man limer inn i en nettleser er en nøkkel man må bytte.
+Statusen heter «innenfor tidsvinduet» og ikke «gyldig», nettopp for å ikke
+antyde noe annet.
+
+**Passordentropien er lavere enn i de fleste styrkemålere.** Tallet forutsetter
+at angriperen kjenner metoden og bare mangler tilfeldigheten, som er den
+riktige antakelsen. Tegnene l, I, 1, O og 0 er utelatt fordi et passord man
+skriver av fra en skjerm er et passord man skriver feil — og den tapte
+entropien er regnet med, ikke gjemt bort.
+
+**Kalkulatorene har ingen egen innstillingsfane.** I Lånekasse-, fribeløp- og
+spleis-widgeten *er* inndataene innholdet. Å skjule dem bak et tannhjul ville
+gjort et verktøy man justerer hele tiden til et man må åpne først.
+
+**Strømprisgrafen har ingen kart over Norge ennå.** Beskrivelsen ber om det, og
+det kommer. Foreløpig er de fem prisområdene listet nord til sør — som er slik
+folk tegner Norge, i motsetning til NO1 til NO5, som er en nummerering uten
+geografisk logikk. Aksen i grafen begynner alltid på null: en strømprisgraf med
+avkuttet akse forstørrer fem øre til noe som ser dramatisk ut.
+
+**Spleis-lenken lastes ikke inn av seg selv.** En delt spleis ligger i
+adressen, siden det ikke finnes noen server. Å åpne den automatisk ville
+overskrevet det brukeren har uten å spørre — og en lenke kan komme fra hvem som
+helst. Widgeten tilbyr, den handler ikke.
+
+**Lesetimeren er én per dashbord, ikke én per widget-forekomst.** To lesetimere
+som går samtidig er ikke en ting, og dagens leseplan må kunne starte den. Den
+er derfor en modul med tilstand, ikke en komponent — den eneste widgeten i
+prosjektet som er bygget slik.
+
+**Eksamensplanleggeren og dagens leseplan deler data; karakterene gjør ikke.**
+Beskrivelsen sier at A6 skal hente fra B1, og en leseplan som krever at du
+legger inn eksamenene dine to ganger er ingen leseplan. Emner du har tatt er
+derimot en helt annen liste enn emner du skal opp i — de har noen felt til
+felles og beskriver forskjellige tidspunkter, og å slå dem sammen ville tvunget
+én modell til å dekke begge dårlig.
+
+**Standardlengden på lesebolken er 45/10, ikke 25/5, og widgeten sier hvorfor.**
+Pomodoro-tallene er en konvensjon noen fant på; det finnes ingen studie som
+sier at nettopp 25 minutter er riktig. For tungt stoff bruker en bolk på 25
+minutter en femtedel av seg selv bare på å komme i gang. Begrunnelsen står i
+innstillingene, ikke bare i koden — et standardvalg uten begrunnelse leses som
+en fasit.
+
+**Karakterbokstaven er merket som en forenkling i grensesnittet.** Lærestedene
+har ingen offisiell omregning fra snitt til bokstav, og en søknadsportal kan
+regne annerledes. Tallet er det som betyr noe; bokstaven er en pekepinn, og det
+står på skjermen.
+
+**Målkalkulatoren klemmer ikke svaret inn i skalaen.** Trenger du 5,4 i snitt
+på resten, står det 5,4 — og at målet dermed ikke er mulig lenger. Å runde ned
+til 5 ville skjult nettopp den opplysningen som er verdt å ha.
+
 **Lenkekatalogen bærer en gjennomgangsdato, ikke en lenkesjekk.** Hvert
 lærested har en `reviewed`-dato som vises nederst på siden, og etter seks
 måneder — omtrent et semester — sier siden fra at noe kan ha endret seg.
@@ -317,9 +486,9 @@ felt man ikke trenger er en måte hele widgeten kan slutte å virke på.
 | 1      | Grunnmur — **ferdig**                                       |
 | 2      | Vær, avganger, nedtellinger, timeplan fra ICS — **ferdig**  |
 | 3      | Lenkekatalogen — lærestedsvelger, søk — **ferdig**          |
-| 4      | Eksamensplanlegger, lesetimer, karaktersnitt                |
-| 5      | Lånekassen, strømpris, fribeløp, spleis                     |
-| 6      | Verktøy, hverdag, flere læresteder                          |
+| 4      | Eksamensplanlegger, lesetimer, karaktersnitt — **ferdig**   |
+| 5      | Lånekassen, strømpris, fribeløp, spleis — **ferdig**        |
+| 6      | Verktøy — **ferdig**. Hverdag og ni læresteder gjenstår      |
 | 7      | Pauser                                                      |
 
 Flere av widgetene i etappe 4 og 5 har allerede fungerende, testet logikk i

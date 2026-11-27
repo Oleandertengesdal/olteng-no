@@ -16,6 +16,22 @@ import departures from './departures/index.ts'
 import timetable from './timetable/index.ts'
 import countdowns from './countdowns/index.ts'
 import links from './links/index.ts'
+import examPlanner from './exam-planner/index.ts'
+import focusTimer from './focus-timer/index.ts'
+import grades from './grades/index.ts'
+import readingPlan from './reading-plan/index.ts'
+import lanekassen from './lanekassen/index.ts'
+import incomeCap from './income-cap/index.ts'
+import power from './power/index.ts'
+import split from './split/index.ts'
+import jsonCsv from './json-csv/index.ts'
+import contrast from './contrast/index.ts'
+import encoding from './encoding/index.ts'
+import regex from './regex/index.ts'
+import diff from './diff/index.ts'
+import qr from './qr/index.ts'
+import password from './password/index.ts'
+import cron from './cron/index.ts'
 
 export const WIDGETS: readonly WidgetDefinition[] = [
   clock,
@@ -23,7 +39,23 @@ export const WIDGETS: readonly WidgetDefinition[] = [
   departures,
   timetable,
   countdowns,
+  readingPlan,
+  examPlanner,
+  focusTimer,
+  grades,
+  lanekassen,
+  incomeCap,
+  power,
+  split,
   links,
+  jsonCsv,
+  contrast,
+  encoding,
+  regex,
+  diff,
+  qr,
+  password,
+  cron,
 ] as const
 
 export const WIDGET_IDS: ReadonlySet<string> = new Set(WIDGETS.map((w) => w.id))

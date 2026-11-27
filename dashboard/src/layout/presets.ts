@@ -40,7 +40,7 @@ export const PRESETS: readonly Preset[] = [
       nb: 'Én økt om gangen, uten noe som drar blikket bort.',
       en: 'One session at a time, with nothing pulling your eyes away.',
     },
-    widgets: ['clock', 'focus-timer', 'reading-plan', 'countdowns', 'links', 'flashcards'],
+    widgets: ['clock', 'focus-timer', 'reading-plan', 'exam-planner', 'countdowns', 'links'],
   },
   {
     id: 'everything',
