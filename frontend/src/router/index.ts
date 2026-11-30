@@ -57,6 +57,57 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/sjakk',
+    alias: '/chess',
+    component: () => import('../views/chess/ChessLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'chess',
+        component: () => import('../views/chess/ChessOverview.vue'),
+        meta: {
+          title: 'olteng — sjakkmotor — Oleander Tengesdal',
+          description:
+            'En sjakkmotor skrevet fra bunnen av i C++, som kjører som WebAssembly i nettleseren. Spill mot den, les hvordan den virker, og følg fremgangen.',
+        },
+      },
+      {
+        path: 'spill',
+        alias: 'play',
+        name: 'chess-play',
+        component: () => import('../views/chess/ChessPlay.vue'),
+        meta: {
+          title: 'Spill mot olteng — Oleander Tengesdal',
+          description: 'Spill sjakk mot olteng, en motor som kjører i nettleseren din.',
+        },
+      },
+      {
+        path: 'dokumentasjon',
+        alias: 'docs',
+        name: 'chess-docs',
+        component: () => import('../views/chess/ChessDocs.vue'),
+        meta: {
+          title: 'Slik virker olteng — Oleander Tengesdal',
+          description:
+            'Bitbrett, alfa-beta-søk, evaluering, NNUE-trening og SPRT-testing — hvordan sjakkmotoren olteng er bygget.',
+        },
+      },
+      {
+        path: 'fremgang',
+        alias: 'progress',
+        name: 'chess-progress',
+        component: () => import('../views/chess/ChessProgress.vue'),
+        meta: {
+          title: 'Fremgang for olteng — Oleander Tengesdal',
+          description:
+            'Veikart, motorversjoner, treningsrunder og hver SPRT-test sjakkmotoren har vært gjennom.',
+        },
+      },
+    ],
+  },
+  { path: '/projects/sjakk', redirect: '/sjakk' },
+  { path: '/projects/chess', redirect: '/sjakk' },
+  {
     path: '/projects/json2csv',
     name: 'project-json2csv',
     component: () => import('../views/projects/ProjectJson2CSV.vue'),

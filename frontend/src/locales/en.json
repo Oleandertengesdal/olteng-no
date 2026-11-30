@@ -1,6 +1,7 @@
 {
   "welcome": "Welcome",
   "navigations": {
+    "chess": "Chess",
     "home": "Home",
     "about": "About",
     "projects": "Projects",

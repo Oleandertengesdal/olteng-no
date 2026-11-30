@@ -12,6 +12,9 @@ export default defineConfig({
     vueJsx(),
     vueDevTools(),
   ],
+  // The chess engine worker loads engine.js from /public at runtime with a
+  // dynamic import, which only works in an ES-module worker.
+  worker: { format: 'es' },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

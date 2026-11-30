@@ -23,7 +23,18 @@ export const categories: { hue: Hue; label: { en: string; nb: string } }[] = [
 ]
 
 const membership: Record<Hue, string[]> = {
-  iris: ['Java', 'Java 21', 'Kotlin', 'TypeScript', 'JavaScript', 'Python', 'SQL', 'HTML5', 'CSS3'],
+  iris: [
+    'C++20',
+    'Java',
+    'Java 21',
+    'Kotlin',
+    'TypeScript',
+    'JavaScript',
+    'Python',
+    'SQL',
+    'HTML5',
+    'CSS3',
+  ],
   clay: [
     'Spring Boot',
     'Spring Boot 3',
@@ -34,9 +45,11 @@ const membership: Record<Hue, string[]> = {
     'Tailwind CSS',
     'REST',
     'JUnit',
+    'PyTorch',
+    'chess.js',
   ],
-  pine: ['SQLite', 'PostgreSQL', 'JWT', 'Docker', 'Kubernetes'],
-  ochre: ['Git', 'Vite', 'CI/CD', 'System design'],
+  pine: ['SQLite', 'PostgreSQL', 'JWT', 'Docker', 'Kubernetes', 'WebAssembly', 'Web Workers'],
+  ochre: ['Git', 'Vite', 'CI/CD', 'System design', 'CMake', 'GitHub Actions'],
 }
 
 /** Reverse index, built once — lookups are by exact technology name. */

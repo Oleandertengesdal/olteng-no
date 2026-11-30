@@ -46,6 +46,37 @@ export interface Project {
 export const projects: Project[] = [
   // Large projects
   {
+    // Has its own section at /sjakk — /projects/sjakk redirects there
+    id: 'sjakk',
+    title: {
+      en: 'olteng — a chess engine',
+      nb: 'olteng — en sjakkmotor',
+    },
+    description: {
+      en: 'A chess engine written from scratch in C++20 that runs in the browser as WebAssembly. Bitboards, alpha-beta search and a statistical test that every change has to pass before it is kept — on the way to a neural-network evaluation it trains on its own games.',
+      nb: 'En sjakkmotor skrevet fra bunnen av i C++20 som kjører i nettleseren som WebAssembly. Bitbrett, alfa-beta-søk og en statistisk test hver endring må bestå før den får bli — på vei mot en evaluering med nevralt nettverk som den trener på egne partier.',
+    },
+    type: 'live',
+    size: 'large',
+    technologies: [
+      'C++20',
+      'WebAssembly',
+      'Web Workers',
+      'CMake',
+      'PyTorch',
+      'Vue 3',
+      'TypeScript',
+    ],
+    githubUrl: 'https://github.com/Oleandertengesdal/olteng-chess',
+    featured: true,
+    hue: 'ochre',
+    details: {
+      year: '2026',
+      role: 'Solo',
+      status: 'In development',
+    },
+  },
+  {
     id: 'biddingwars',
     title: {
       en: 'Budbørsen - Auction Application',

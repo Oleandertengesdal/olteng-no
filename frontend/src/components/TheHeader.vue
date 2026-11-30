@@ -14,6 +14,7 @@ const menuOpen = ref(false)
 const nav = [
   { to: '/', key: 'navigations.home' },
   { to: '/projects', key: 'navigations.projects' },
+  { to: '/sjakk', key: 'navigations.chess' },
   { to: '/about', key: 'navigations.about' },
   { to: '/cv', key: 'navigations.resume' },
   { to: '/contact', key: 'navigations.contact' },
